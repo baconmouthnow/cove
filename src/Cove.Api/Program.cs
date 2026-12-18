@@ -447,7 +447,9 @@ try
         CookieContainer = new System.Net.CookieContainer(),
         AutomaticDecompression = System.Net.DecompressionMethods.All,
     });
-    builder.Services.AddHttpClient<MetadataServerService>();
+    // Metadata servers behind Cloudflare, such as JAVStash, answer a request without a User-Agent with a 403 page.
+    builder.Services.AddHttpClient<MetadataServerService>(client =>
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"Cove/{Cove.Core.Common.CoveVersion.Numeric}"));
     // Runtime extensions can bind only Cove.Core types, so surface the Cove.Api metadata-server client
     // through its Cove.Core interface (as IReferencePerformerImporter below does).
     builder.Services.AddTransient<IMetadataServerService>(sp => sp.GetRequiredService<MetadataServerService>());
